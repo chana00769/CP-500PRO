@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HONIC CP-500 PRO - Ultimate Scheduler</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --panel-bg: #1e1e1e;
+            --sub-panel: #252525;
+            --monitor-bg: #000;
+            --text-main: #00ff00;
+            --accent: #ffcc00;
+            --danger: #ff4444;
+            --val-color: #ffff00;
+            --border: #333;
+        }
+
+        body { background-color: var(--bg-color); color: white; font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; padding: 15px; margin: 0; }
+        
+        .header-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
+        .honic-logo { height: 40px; margin-bottom: 5px; filter: drop-shadow(0 0 5px rgba(255, 204, 0, 0.3)); }
+        h2 { margin: 0; color: var(--accent); letter-spacing: 2px; font-size: 1rem; text-transform: uppercase; }
+
+        .monitor { background-color: var(--monitor-bg); border: 4px solid #333; border-radius: 12px; padding: 15px; text-align: center; width: 100%; max-width: 480px; margin-bottom: 12px; transition: 0.2s; }
+        #clock { font-family: 'Courier New', monospace; font-size: 46px; color: var(--text-main); line-height: 1; }
+        #dateDisplay { color: #888; font-size: 13px; margin-top: 5px; }
+
+        .main-container { display: flex; flex-direction: column; width: 100%; max-width: 480px; }
+
+        .toolbar { 
+            display: flex; justify-content: space-between; align-items: center; 
+            background: #222; padding: 6px 12px; border-radius: 8px 8px 0 0; border: 1px solid #444;
+            gap: 10px;
+        }
+        .toolbar-left { display: flex; align-items: center; gap: 10px; }
+        .list-label { color: var(--accent); font-weight: bold; font-size: 11px; white-space: nowrap; }
+        .action-group { display: flex; gap: 4px; align-items: center; }
+        
+        .btn-config { 
+            background: #333; color: var(--accent); border: 1px solid var(--accent); padding: 3px 8px; 
+            border-radius: 4px; font-size: 9px; font-weight: bold; cursor: pointer; 
+            display: flex; align-items: center; gap: 3px;
+        }
+        .btn-config.active { background: var(--accent); color: #000; }
+        .tool-btn { background: none; border: 1px solid #555; color: #ccc; padding: 2px 8px; border-radius: 4px; font-size: 9px; cursor: pointer; font-weight: bold; }
+
+        .settings-content { background: var(--panel-bg); border-left: 1px solid #444; border-right: 1px solid #444; border-bottom: 2px solid var(--accent); padding: 12px; display: none; }
+        .settings-content.active { display: block; }
+        .sub-group { background: #252525; border: 1px solid #333; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+        .sub-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; border-bottom: 1px solid #444; padding-bottom: 5px; margin-bottom: 8px; }
+        .sub-label-text { font-size: 10px; color: var(--accent); font-weight: bold; text-transform: uppercase; }
+        .slide-content { transition: all 0.3s ease; }
+        .slide-content.hidden { display: none; }
+        .toggle-arrow { font-size: 9px; transition: 0.3s; }
+        .toggle-arrow.closed { transform: rotate(-90deg); }
+
+        .mode-selector { display: flex; gap: 2px; margin-bottom: 10px; flex-wrap: wrap; }
+        .mode-btn { flex: 1; min-width: 60px; padding: 6px 2px; font-size: 8px; border-radius: 4px; border: 1px solid #444; background: #111; color: #888; cursor: pointer; font-weight: bold; }
+        .mode-btn.active { background: #333; color: var(--accent); border-color: var(--accent); }
+        
+        .setting-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 10px; }
+        input[type="range"] { width: 40%; accent-color: var(--accent); }
+        .input-wrapper { display: flex; align-items: center; background: #000; border: 1px solid #444; border-radius: 4px; padding: 1px 5px; }
+        .val-input { background: transparent; border: none; color: var(--val-color); font-family: monospace; font-size: 11px; width: 35px; text-align: right; outline: none; }
+        
+        .day-btn { flex: 1; padding: 6px 0; border: 1px solid #444; background: #111; color: white; cursor: pointer; border-radius: 4px; font-size: 9px; }
+        .day-btn.active { background: var(--text-main); color: black; font-weight: bold; }
+        input[type="time"] { background: #000; color: var(--accent); border: 1px solid #444; padding: 10px; width: 100%; border-radius: 6px; font-size: 20px; text-align: center; font-family: monospace; box-sizing: border-box; }
+        .primary-btn { width: 100%; background: var(--accent); border: none; padding: 10px; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; color: #000; font-size: 11px; }
+
+        .table-container { 
+            width: 100%; 
+            max-height: 300px; 
+            overflow-y: auto; 
+            border: 1px solid #444; 
+            border-top: none;
+            background: #1a1a1a;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .table-container::-webkit-scrollbar { display: none; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        thead th { 
+            position: sticky; top: 0; 
+            background: #252525; padding: 8px; color: #888; text-align: left; 
+            font-size: 10px; border-bottom: 1px solid #444; z-index: 10;
+        }
+        td { padding: 10px 8px; border-bottom: 1px solid #333; }
+        .btn-del { background: none; border: 1px solid var(--danger); color: var(--danger); padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 9px; }
+        
+        .monitor.flash { border-color: var(--text-main); box-shadow: 0 0 20px var(--text-main); }
+        .monitor.flash-siren { border-color: var(--danger); box-shadow: 0 0 20px var(--danger); }
+        .switch { position: relative; display: inline-block; width: 34px; height: 18px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #444; transition: .3s; border-radius: 18px; }
+        .slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--text-main); }
+        input:checked + .slider:before { transform: translateX(16px); }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+         <img src="https://www.honic.co.th/uploads/images-cache/2075/appearance/cbd57b68d20d9044e9efd87d0da79e07.png" alt="HONIC Logo" class="honic-logo">
+        <h2>CP-500 PRO</h2>
+    </div>
+
+    <div class="monitor" id="monitorScreen">
+        <div id="clock">00:00:00</div>
+        <div id="dateDisplay">LOADING...</div>
+    </div>
+
+    <div class="main-container">
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <span class="list-label">📋 LIST (<span id="totalItems">0</span>)</span>
+            </div>
+            <div class="action-group">
+                <button id="cfgBtn" class="btn-config" onclick="toggleMainSettings()">
+                    ⚙️ SYSTEM CFG <span id="mainArrow">▼</span>
+                </button>
+                <button class="tool-btn" onclick="document.getElementById('importFile').click()" style="color:#007bff;">IMP</button>
+                <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(this)">
+                <button class="tool-btn" onclick="exportData()" style="color:#28a745;">EXP</button>
+                <button class="tool-btn" onclick="clearAll()" style="color:var(--danger);">CLR</button>
+            </div>
+        </div>
+
+        <div id="settingsPanel" class="settings-content">
+            <div class="sub-group">
+                <div class="sub-header" onclick="toggleSubSlide('audioContent', 'arrow1')">
+                    <span class="sub-label-text">1. Audio Console</span>
+                    <span id="arrow1" class="toggle-arrow closed">▼</span>
+                </div>
+                <div id="audioContent" class="slide-content hidden">
+                    <div class="mode-selector">
+                        <button id="m-soft" class="mode-btn" onclick="setMode('soft')">SOFT</button>
+                        <button id="m-digital" class="mode-btn" onclick="setMode('digital')">DIGITAL</button>
+                        <button id="m-chime" class="mode-btn" onclick="setMode('chime')">CHIME</button>
+                        <button id="m-alert" class="mode-btn" onclick="setMode('alert')">ALERT</button>
+                        <button id="m-siren" class="mode-btn" onclick="setMode('siren')">SIREN</button>
+                    </div>
+                    <div class="setting-row"><span>Freq (Hz)</span><input type="range" id="freqRange" min="400" max="3000" step="100" oninput="sync('freq','range')"><div class="input-wrapper"><input type="number" id="freqNum" class="val-input" oninput="sync('freq','num')"></div></div>
+                    <div class="setting-row"><span>Dur (ms)</span><input type="range" id="durRange" min="50" max="1500" step="10" oninput="sync('dur','range')"><div class="input-wrapper"><input type="number" id="durNum" class="val-input" oninput="sync('dur','num')"></div></div>
+                    <div class="setting-row"><span>Repeats</span><input type="range" id="countRange" min="1" max="10" step="1" oninput="sync('count','range')"><div class="input-wrapper"><input type="number" id="countNum" class="val-input" oninput="sync('count','num')"></div></div>
+                    <div class="setting-row"><span>Gap (ms)</span><input type="range" id="gapRange" min="100" max="2000" step="50" oninput="sync('gap','range')"><div class="input-wrapper"><input type="number" id="gapNum" class="val-input" oninput="sync('gap','num')"></div></div>
+                    
+                    <div style="display:flex; justify-content: space-between; align-items: center; margin-top:10px; padding-top:8px; border-top: 1px solid #444;">
+                        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:9px; color:#888;">MASTER</span><label class="switch"><input type="checkbox" id="masterMute" checked><span class="slider"></span></label></div>
+                        <button onclick="triggerAlarmSound()" style="background:#000; color:var(--text-main); border:1px solid var(--text-main); font-size:9px; padding:4px 8px; border-radius:4px; cursor:pointer; font-weight:bold;">TEST AUDIO</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sub-group">
+                <div class="sub-header" onclick="toggleSubSlide('schedContent', 'arrow2')">
+                    <span class="sub-label-text">2. Scheduler System</span>
+                    <span id="arrow2" class="toggle-arrow closed">▼</span>
+                </div>
+                <div id="schedContent" class="slide-content hidden">
+                    <div id="daySelector" style="display:flex; gap:3px; margin-bottom:10px;">
+                        <button class="day-btn" data-day="อา.">อา.</button><button class="day-btn active" data-day="จ.">จ.</button><button class="day-btn active" data-day="อ.">อ.</button><button class="day-btn active" data-day="พ.">พ.</button><button class="day-btn active" data-day="พฤ.">พฤ.</button><button class="day-btn active" data-day="ศ.">ศ.</button><button class="day-btn" data-day="ส.">ส.</button>
+                    </div>
+                    <input type="time" id="schedTime" value="08:00">
+                    <button class="primary-btn" onclick="addSchedule()">➕ ADD TIME TO LIST</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead><tr><th>#</th><th>DAYS</th><th>TIME</th><th>DEL</th></tr></thead>
+                <tbody id="schedBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let schedules = JSON.parse(localStorage.getItem('npe_schedules')) || [];
+        let currentMode = localStorage.getItem('npe_mode') || 'soft';
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        const configs = {
+            soft: { freq: 800, dur: 500, count: 2, gap: 600, type: 'sine' },
+            digital: { freq: 1200, dur: 200, count: 3, gap: 300, type: 'triangle' },
+            chime: { freq: 660, dur: 800, count: 2, gap: 400, type: 'sine' },
+            alert: { freq: 2000, dur: 150, count: 5, gap: 200, type: 'square' },
+            siren: { freq: 600, dur: 800, count: 3, gap: 200, type: 'triangle' }
+        };
+
+        window.onload = () => { setMode(currentMode, false); updateClock(); render(); };
+
+        function toggleMainSettings() {
+            const panel = document.getElementById('settingsPanel');
+            const arrow = document.getElementById('mainArrow');
+            const btn = document.getElementById('cfgBtn');
+            const isActive = panel.classList.toggle('active');
+            document.querySelectorAll('.slide-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.toggle-arrow').forEach(el => el.classList.add('closed'));
+            arrow.textContent = isActive ? '▲' : '▼';
+            btn.classList.toggle('active');
+        }
+
+        function toggleSubSlide(contentId, arrowId) {
+            const content = document.getElementById(contentId);
+            const arrow = document.getElementById(arrowId);
+            content.classList.toggle('hidden');
+            arrow.classList.toggle('closed');
+        }
+
+        function setMode(mode, play = true) {
+            currentMode = mode; localStorage.setItem('npe_mode', mode);
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('m-' + mode).classList.add('active');
+            const saved = JSON.parse(localStorage.getItem('npe_data_' + mode)) || configs[mode];
+            ['freq', 'dur', 'count', 'gap'].forEach(k => {
+                const range = document.getElementById(k+'Range');
+                const num = document.getElementById(k+'Num');
+                if(range && num) {
+                    const val = saved[k] !== undefined ? saved[k] : configs[mode][k];
+                    range.value = val; num.value = val;
+                }
+            });
+            if(play) triggerAlarmSound();
+        }
+
+        function sync(id, type) {
+            const r = document.getElementById(id+'Range'), n = document.getElementById(id+'Num');
+            if(type === 'range') n.value = r.value; else r.value = n.value;
+            const data = { 
+                freq: document.getElementById('freqNum').value, 
+                dur: document.getElementById('durNum').value, 
+                count: document.getElementById('countNum').value,
+                gap: document.getElementById('gapNum').value
+            };
+            localStorage.setItem('npe_data_' + currentMode, JSON.stringify(data));
+        }
+
+        function playBeep() {
+            if (!document.getElementById('masterMute').checked) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const freq = parseFloat(document.getElementById('freqNum').value), dur = parseFloat(document.getElementById('durNum').value) / 1000;
+            const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), mon = document.getElementById('monitorScreen');
+            
+            if(currentMode === 'siren') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.8, audioCtx.currentTime + (dur * 0.5));
+                osc.frequency.exponentialRampToValueAtTime(freq, audioCtx.currentTime + dur);
+                mon.classList.add('flash-siren');
+            } else if(currentMode === 'chime') {
+                osc.type = 'sine';
+                // เสียงระฆังจะมีการตกของตัวโน้ตเล็กน้อย
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.8, audioCtx.currentTime + dur);
+                mon.classList.add('flash');
+            } else { 
+                osc.type = configs[currentMode].type; 
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime); 
+                mon.classList.add('flash'); 
+            }
+
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); 
+            gain.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur + 0.1);
+            
+            osc.connect(gain); gain.connect(audioCtx.destination); 
+            osc.start(); osc.stop(audioCtx.currentTime + dur + 0.2);
+            setTimeout(() => { mon.classList.remove('flash'); mon.classList.remove('flash-siren'); }, (dur + 0.1) * 1000);
+        }
+
+        function triggerAlarmSound() {
+            let c = 0, max = parseInt(document.getElementById('countNum').value);
+            let gap = parseInt(document.getElementById('gapNum').value);
+            const timer = setInterval(() => { 
+                playBeep(); 
+                c++; 
+                if(c >= max) clearInterval(timer); 
+            }, gap);
+        }
+
+        function updateClock() {
+            const now = new Date(); const timeStr = now.toTimeString().substring(0, 8);
+            document.getElementById('clock').textContent = timeStr;
+            document.getElementById('dateDisplay').textContent = now.toLocaleDateString('th-TH', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+            const dayShort = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."][now.getDay()];
+            schedules.forEach(item => { if(item.days.includes(dayShort) && item.time === timeStr.substring(0, 5) && now.getSeconds() === 0) triggerAlarmSound(); });
+        }
+
+        document.querySelectorAll('.day-btn').forEach(btn => btn.onclick = () => btn.classList.toggle('active'));
+
+        function addSchedule() {
+            const days = Array.from(document.querySelectorAll('.day-btn.active')).map(b => b.dataset.day);
+            const time = document.getElementById('schedTime').value;
+            if(!days.length) return alert("เลือกวัน");
+            schedules.push({ days: days.join(','), time }); schedules.sort((a,b) => a.time.localeCompare(b.time));
+            saveData();
+        }
+
+        function render() {
+            const tbody = document.getElementById('schedBody'); document.getElementById('totalItems').textContent = schedules.length;
+            tbody.innerHTML = schedules.length === 0 ? '<tr><td colspan="4" style="text-align:center; color:#555; padding:20px;">ไม่มีรายการ</td></tr>' :
+                schedules.map((s, i) => `<tr><td>${i+1}</td><td style="color:var(--text-main); font-size:10px;">${s.days}</td><td style="font-weight:bold;">${s.time}</td><td><button class="btn-del" onclick="schedules.splice(${i},1);saveData()">ลบ</button></td></tr>`).join('');
+        }
+
+        function saveData() { localStorage.setItem('npe_schedules', JSON.stringify(schedules)); render(); }
+        function exportData() { const blob = new Blob([JSON.stringify(schedules)], {type: "application/json"}); const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "HONIC_Backup.json"; a.click(); }
+        function importData(input) { const reader = new FileReader(); reader.onload = e => { try { schedules = JSON.parse(e.target.result); saveData(); } catch(err){alert("ไฟล์ผิดพลาด");} }; reader.readAsText(input.files); }
+        function clearAll() { if(confirm("ล้างทั้งหมด?")) { schedules = []; saveData(); } }
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>
